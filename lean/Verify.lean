@@ -1,0 +1,29 @@
+import ConditionalCopyRankObstructions
+
+/-!
+# Axiom Audit (`Verify.lean`)
+
+Prints `#print axioms` on every exported theorem in `ConditionalCopyRankObstructions`
+to confirm `0 sorry`, `0 native_decide`, and standard Lean 4 kernel axioms only.
+-/
+
+#print axioms ConditionalCopyRankObstructions.dToHP_hpToD
+#print axioms ConditionalCopyRankObstructions.hpToD_dToHP
+#print axioms ConditionalCopyRankObstructions.split_eq_two_pentagonal
+#print axioms ConditionalCopyRankObstructions.xorRay1_is_K23_metric
+#print axioms ConditionalCopyRankObstructions.xorRay1_fails_negative_type
+#print axioms ConditionalCopyRankObstructions.xorRay1_pairing_indefinite
+#print axioms ConditionalCopyRankObstructions.rx_tripod_ray_scaled_identities
+#print axioms ConditionalCopyRankObstructions.Char2Pairing.qadd_comm
+#print axioms ConditionalCopyRankObstructions.Char2Pairing.qadd_zero_left
+#print axioms ConditionalCopyRankObstructions.Char2Pairing.qadd_inv_right
+#print axioms ConditionalCopyRankObstructions.Char2Pairing.qadd_assoc
+#print axioms ConditionalCopyRankObstructions.Char2Pairing.qdouble
+#print axioms ConditionalCopyRankObstructions.Char2Pairing.qexponent_four
+#print axioms ConditionalCopyRankObstructions.Char2Pairing.affine_block_cancellation
+#print axioms ConditionalCopyRankObstructions.AbelianGroup.eq_sum_imp_eq_crossed_diff
+#print axioms ConditionalCopyRankObstructions.AbelianGroup.diffInj_equal_sum_fooling_set
+#print axioms ConditionalCopyRankObstructions.AbelianGroup.diffInj_rectangle_sum_inj
+#print axioms ConditionalCopyRankObstructions.pantano_raw_intersection_rat
+#print axioms ConditionalCopyRankObstructions.du_iqbal_intersection_rat
+#print axioms ConditionalCopyRankObstructions.cubic_exponent_hierarchy

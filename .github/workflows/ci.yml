@@ -1,0 +1,32 @@
+name: Verify Certificates and Lean 4 Proofs
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run standalone zero-float verifier (6-mutant selftest)
+        run: python -I -B verifiers/verify_conditional_copy_rank.py --selftest
+
+      - name: Install elan and build zero-import Lean 4 (v4.37.1) formalization
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          cd lean
+          $HOME/.elan/bin/lake build ConditionalCopyRankObstructions Verify
