@@ -1,0 +1,12 @@
+name = "conditionalCopyRankObstructions"
+version = "0.1.0"
+defaultTargets = ["ConditionalCopyRankObstructions", "Verify"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "ConditionalCopyRankObstructions"
+
+[[lean_lib]]
+name = "Verify"

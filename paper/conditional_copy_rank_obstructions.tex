@@ -1,0 +1,345 @@
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{microtype}
+\raggedbottom
+
+\makeatletter
+\def\paragraph{\@startsection{paragraph}{4}\z@{.65\linespacing\@plus.2\linespacing}{-.5em}{\normalfont\bfseries}}
+\makeatother
+
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=3pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Conditional-Copy Realizations, Ray-Scaled R x Tripod CAT(0) Quartet Survival, and Conditional Fooling-Set Rank Obstructions for Parity-Section Couplings},
+  pdfauthor={Justin Bronder}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\CAT}{\mathrm{CAT}(0)}
+\newcommand{\MET}{\mathrm{MET}}
+\newcommand{\CUT}{\mathrm{CUT}}
+\newcommand{\rk}{\mathrm{rk}}
+
+\title[Conditional-Copy Realizations and Fooling-Set Rank Obstructions]{Conditional-Copy Realizations, Ray-Scaled $\R \times \mathrm{Tripod}$ $\CAT$ Quartet Survival, and Conditional Fooling-Set Rank Obstructions for Parity-Section Couplings}
+
+\author{Justin Bronder}
+\address{Corabo Inc., San Jose, CA, USA (ORCID: 0009-0006-0452-8314)}
+\email{bronder@corabo.com}
+\date{January 1, 2027}
+\subjclass[2020]{Primary 94A17, 11B30; Secondary 51K05, 52B12, 68Q17}
+\keywords{Shannon entropy, parity sections, conditional copies, metric cone, CAT(0) spaces, fooling sets, Wyner common information, sumset bounds, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+We investigate why four-variable Shannon and individual quartet $\CAT$ relaxations stall at the sheared $(\Z/4)^n$ parity-section cubic energy exponent $52/15$, and what breaks past it. First, under $D_{0i} = h_i$ and $D_{ij} = h_i + h_j - 2p_{ij}$, the four-reading pairing cone is linearly isomorphic to the $36$-facet subcone of Deza--Laurent's $\MET_5$ cut out by the six origin-on-three-side pentagonal inequalities; its four non-cut $K_{2,3}$ (XOR-star) rays fail negative type yet $\sqrt{D}$ embeds isometrically in $\CAT$ $\R \times \mathrm{Tripod}$ with arbitrary nonnegative ray scaling, allowing a scale-$300$ sheared Q7 partial witness at $52/15$ to survive all $29{,}772{,}765$ quartets. Second, three $\F_{2^m}$ affine blocks with quadratic-carry addition $(a,c)\boxplus(u,w)=(a+u,c+w+a\cdot u)$ embed in $(\Z/4)^{15m}$ obeying $(\mathrm{CI1},\mathrm{CI2})$ and $H(A+B)=15m$ identically while converging in normalized entropy to all $15$ raw targets as $m\to\infty$, yet failing difference injectivity and doubling determinism. Third, a conditional Dietzfelbinger--Hromkovi\v{c}--Schnitger fooling-set rank bound separates difference-injective couplings from Wyner common information ($20m - 1 - 2\log_2(7m+1)$ vs.\ $15m$ for $m \ge 2$), whereas on the Boolean cube $Q_3$ unconditional exact rank is vacuous ($2n$), three approximate-rank charges underestimate $H_2$, and conditional purity underestimates $H$ first at $n=201$. Finally, asymmetric all-groups intersections strictly break $52/15$ to $1376/397$ (G.~Du$+$Iqbal) and $2583644635481647/745430803455218$ (G.~Du$+$Pantano raw), while a fractional-moment bound shows that any saving at $q = D/(D-b)$ improves Pantano's GHZ ceiling.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $S \subseteq (\Z/4)^n$ be a full parity section, meaning $S$ meets each of the $2^n$ cosets of $2(\Z/4)^n$ in a unique point, and let $r_S(d) := |\{(x, y) \in S^2 : y - x = d\}|$ denote its difference-representation function and $E_k(S) := \sum_{d \in (\Z/4)^n} r_S(d)^k$ its $k$-th difference energy. In our companion preprint \cite{Bro27a}, pure-Shannon linear programs on five-variable conditional-copy couplings ($Q_7$) yield the unsheared quadratic bound $E_2(S) \le 2^{(8/3)n}$ ($2J - L \le \frac{8}{3}n$) and the sheared Iqbal facet $67J - 46L \le 76n$ for $J = H(X,Y)$ and $L = H(Y-X)$ (all entropies in bits), whose intersection gives the cubic energy ceiling $E_3(S) \le 2^{(52/15)n}$ at the extremal normalized point $(s, j) := (L/n, J/n) = (16/15, 28/15)$, leaving a narrow gap above the Greenberger--Horne--Zeilinger (GHZ) threshold $3.4626638558\ldots$ set by Pantano's all-groups $C_{3b}$ bound \cite{Pan26}.
+
+This paper answers four concrete methodological and structural questions around that $52/15$ barrier:
+\begin{enumerate}
+  \item \textbf{Do individual quartet $\CAT$, Ptolemy, or Berg--Nikolaev tests exclude the sheared $Q_7$ target at $52/15$?} No. We identify the exact linear bijection between the four-reading pairing cone and a classical $36$-facet partial hypermetric subcone of Deza--Laurent's five-point metric cone $\MET_5$ \cite{DL97}, construct an explicit ray-scaled isometric $\CAT$ realization of all $19$ extreme rays in $\R \times \mathrm{Tripod}$, and replay a scale-$300$ integer witness passing all $4{,}492{,}125$ ordered triangles and $29{,}772{,}765$ quartets at $(16/15, 28/15)$.
+  \item \textbf{Can the $15$ raw four-variable entropies be approached while maintaining exact scalar sum entropy $H(A+B) = 15m$ and genuine conditional-copy laws $(\mathrm{CI1}, \mathrm{CI2})$ in $(\Z/4)^{15m}$?} Yes, via a characteristic-$2$ quadratic-carry group law on $\F_{2^m}$ affine blocks, which achieves $(\mathrm{CI1}, \mathrm{CI2})$ and $H(A+B) = 15m$ identically and converges to all $15$ normalized entropies as $m \to \infty$, while isolating difference injectivity ($H(A-B) = 28m$) and doubling determinism ($H(2A) = 15m$) among the missing arithmetic constraints.
+  \item \textbf{Can difference injectivity be enforced by Wyner common information or conditional matrix rank, and which rank relaxations fail on genuine parity sections?} Wyner common information alone fails on a $1$-bit parity-perturbed pad model ($C_{\mathrm{W}} \ge 15m$), whereas a conditional application of the classical Dietzfelbinger--Hromkovi\v{c}--Schnitger fooling-set rank bound \cite{DHS96,RY20} yields $H(A+B) \ge H(A,B \mid W) - 2\E[\log_2 \rk_{\F}(M_W)]$ and forces $H(A+B) \ge 20m - 1 - 2\log_2(7m+1) > 15m$ for $m \ge 2$. Conversely, on the genuine parity section $S = \{0,1\}^n$ under the $\mathcal{Q}_3$ law, unconditional exact rank is vacuous ($2n$) while four natural universal surrogates underestimate conditional entropy, sharpening the boundary for one-sided support-deletion approaches.
+  \item \textbf{What breaks $52/15$ strictly without waiting for a new $E_2$ improvement?} Substituting published asymmetric all-groups difference-injective inequalities (Pantano's raw unsymmetrized $Q_{7D}$-chained weights \cite{Pan26} and G.~Du's December~19, 2026 Lean-verified entropy inequality \cite{Du26}) directly into the sheared intersection strictly breaks $52/15$ down to $1376/397$ (G.~Du$+$Iqbal, gain $4/5955$) and $2583644635481647/745430803455218$ (G.~Du$+$Pantano raw), while a $1$-bit padded mixed section extends the GHZ upper bound to real fractional moments $p > 1$, showing that the Pantano bound $B_q := (a+c)/(D-b)$ at $q = D/(D-b) \approx 3.189908$ recovers $\theta_P$.
+\end{enumerate}
+
+\subsection{Main Results and Reader's Guide}
+\label{subsec:guide}
+
+To keep novelty attributions and epistemic boundaries explicit, Table~\ref{tab:overview} lists each main result alongside its classical prior-art boundary and verification tier. Sections~\ref{sec:met5}--\ref{sec:break5215} are human-checkable on paper; the algebraic identities and exact rational inequalities are formalized in our zero-import Lean~4.37.1 library (\textup{\texttt{lean/}}, $28$ public theorems audited in \textup{\texttt{lean/Verify.lean}}), while the probability, realizability, and extremal-limit arguments are proved by hand, complemented by pure-stdlib zero-float Python verifiers (\textup{\texttt{verifiers/\allowbreak verify\_\allowbreak conditional\_\allowbreak copy\_\allowbreak rank.py}} and \textup{\texttt{verifiers/replay\_q7.py}}).
+
+\begin{table}[ht]
+\centering
+\caption{Overview of main results, prior-art boundaries, and verification tiers.}
+\label{tab:overview}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.37\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} @{}}
+\toprule
+\textbf{Section / Topic} & \textbf{Result \& Prior-Art Boundary} & \textbf{Verification Tier} \\
+\midrule
+$\MET_5$ bijection \& $\R \times \mathrm{Tripod}$ (\S\ref{sec:met5}) & $19$-ray cone $=$ $\MET_5 \cap \{6\text{ origin-in-}S_3\text{ pentagonals}\}$ \cite{DL97}; $4$ non-$\ell_2^2$ $K_{2,3}$ rays ($\sqrt{D}$) embed in $\CAT$ $\R \times \mathrm{Tripod}$; scale-$300$ Q7 partial witness survives & Hand + Lean~4 (\textup{\texttt{Met5Cone.lean}}) + Suite~1 + \textup{\texttt{replay\_q7.py}} \\
+\addlinespace[2pt]
+Affine $(\mathrm{CI1},\mathrm{CI2})$ \& carry group (\S\ref{sec:copies}) & Exact $(\mathrm{CI1},\mathrm{CI2})$ and $H(A+B)=15m$ in $(\Z/4)^{15m}$ with limiting $15$ raw entropies; fails $H(A-B)=18m<28m$ and $H(2A)=3m<15m$ & Hand + zero-axiom Lean~4 (\textup{\texttt{QuadraticCarry.lean}}) + Suites~2--3 \\
+\addlinespace[2pt]
+Conditional rank vs.\ Wyner (\S\ref{sec:rank}) & Conditional DHS fooling-set bound \cite{DHS96}; $C_{\mathrm{W}} \ge 15m$ vs.\ $20m - 1 - 2\log_2(7m+1)$ ($m \ge 2$) on $1$-bit pads & Hand + zero-axiom Lean~4 (\textup{\texttt{FoolingSetAndPantano.lean}}) + Suite~3 \\
+\addlinespace[2pt]
+One-sided deletion \& $Q_3$ barriers (\S\ref{sec:barriers}) & Unconditional rank vacuous ($2n$); $4$ universal rank/purity surrogates refuted on $S=\{0,1\}^n$; purity crossover at $n = 201$ (hand slope $0.021018$) & Hand + zero-float integer-log enclosures (Suite~4, $1 \le n \le 205$) \\
+\addlinespace[2pt]
+Breaking $52/15$ \& moments (\S\ref{sec:break5215}) & $E_3 \le 2^{(1376/397)n}$ (Du$+$Iqbal), $2^{\beta_{\mathrm{DP}} n}$ (Du$+$Pantano raw); $\theta_* \le 1 + (\beta(q)-1)/q \le 1 + (B_q - 1)/q = \theta_P$ at $q \approx 3.1899$ & Hand + Lean~4 (\textup{\texttt{FoolingSetAndPantano.lean}}) + Suite~5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Relation to Entropy Sumset Theory.}
+Our constructions complement the additive-combinatorial sumset and inverse-sumset theory for Shannon entropy initiated by Tao \cite{Tao10} and developed by Kontoyiannis--Madiman \cite{KM14}, Lapidoth--Pete \cite{LP08}, and Green--Manners--Tao \cite{GMT24}. Whereas inverse sumset theorems classify distributions with small doubling $H(X+Y) \approx H(X)$, the parity-section energy problem lives in the sheared regime where $(U, V) = (X, Y - X)$ has small sum $H(U+V) \le n$ and large difference $H(U-V) = H(U,V) \approx \frac{28}{15}n$, requiring difference-injective and non-Shannon copy-tree constraints beyond raw four-variable entropy profiles.
+
+\section{The Four-Reading Pairing Cone, \texorpdfstring{$\MET_5$}{MET\_5}, and \texorpdfstring{$\R \times \mathrm{Tripod}$}{R x Tripod} Quartet Survival}
+\label{sec:met5}
+
+Given four random readings $X_1, X_2, X_3, X_4$ with normalized Shannon entropies $h_i := H(X_i)$ and pairwise mutual informations $p_{ij} := I(X_i; X_j) = h_i + h_j - H(X_i, X_j)$ ($1 \le i < j \le 4$), define the variation-of-information distances $D_{ij} := 2H(X_i, X_j) - h_i - h_j = h_i + h_j - 2p_{ij}$ and extend $D$ to the five-point set $\{0, 1, 2, 3, 4\}$ with distinguished origin~$0$ by setting $D_{0i} := h_i$.
+
+On complete polymatroids, Shannon submodularity implies three groups of linear inequalities on the $10$-coordinate vector $(h_1, \dots, h_4, p_{12}, \dots, p_{34})$:
+\begin{align}
+  0 \;\le\; p_{ij} &\;\le\; \min(h_i, h_j) \qquad (1 \le i < j \le 4), \label{eq:pair-bounds}\\
+  p_{ij} + p_{ik} &\;\le\; h_i + p_{jk} \qquad (\text{distinct } i, j, k \in \{1,2,3,4\}), \label{eq:triple-bounds}\\
+  p_{ik} + p_{il} + p_{jk} + p_{jl} &\;\le\; h_i + h_j + p_{ij} + p_{kl} \qquad (\{i,j\} \sqcup \{k,l\} = \{1,2,3,4\}). \label{eq:split-bounds}
+\end{align}
+Indeed, \eqref{eq:split-bounds} follows by summing $p_{ik} + p_{jk} \le I(X_i X_j; X_k) + p_{ij}$ and its analogue for~$l$, then applying $I(X_i X_j; X_k) + I(X_i X_j; X_l) \le H(X_i, X_j) + p_{kl}$. Let $\mathcal{K}_4 \subset \R^{10}$ denote the polyhedral cone cut out by \eqref{eq:pair-bounds}--\eqref{eq:split-bounds}.
+
+\begin{theorem}[Exact $\MET_5$--pentagonal bijection and ray-scaled $\R \times \mathrm{Tripod}$ realization]
+\label{thm:met5-tripod}
+Let $\Phi : \R^{10} \to \R^{\binom{5}{2}}$ be the linear isomorphism $D_{0i} = h_i$, $D_{ij} = h_i + h_j - 2p_{ij}$ (\textup{\texttt{dToHP\_hpToD}}, \textup{\texttt{hpToD\_dToHP}} in \textup{\texttt{Met5Cone.lean}}).
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Deza--Laurent identification:} Under $\Phi$, the $30$ inequalities \eqref{eq:pair-bounds}--\eqref{eq:triple-bounds} coincide up to a factor of~$2$ with the $30$ triangle inequalities defining the five-point metric cone $\MET_5$ ($25$ extreme rays: $15$ cuts plus $10$ $K_{2,3}$ graphic metrics \cite[\S 27.2]{DL97}). Moreover, each of the $6$ split bounds \eqref{eq:split-bounds} equals $\frac{1}{2}$ times the Deza--Laurent pentagonal inequality $-\sum_{u<v} b_u b_v D_{uv} \ge 0$ with $b = +1$ on the three-point side $S_3 = \{0, k, l\}$ containing~$0$ and $b = -1$ on $S_2 = \{i, j\}$ (\textup{\texttt{split\_eq\_two\_pentagonal}}).
+  \item[\textup{(b)}] \emph{Extreme rays and non-$\ell_2^2$ structure:} The cone $\mathcal{K}_4$ has $36$ facets and exactly $19$ extreme rays of active rank~$9$: $15$ common-bit rays mapping under $\Phi$ to the $15$ nonzero cut metrics of $K_5$, and $4$ XOR-star rays $(h_k = 2, h_{j \ne k} = 1, p_{kj} = 1, p_{jl} = 0)$ mapping under $\Phi$ to the $4$ $K_{2,3}$ graphic metrics with two-point part $\{0, k\}$ and three-point part $\{1,2,3,4\} \setminus \{k\}$ (\textup{\texttt{xorRay1\_is\_K23\_metric}}). Each XOR-star ray fails negative type ($c^\top D c = +12 > 0$ for the permutation of $c = (-3,-3,2,2,2)$ placing $-3$ on $\{0,k\}$) and has an indefinite pairing matrix ($v^\top P v = -1 < 0$ for the permutation of $v = (1,-1,-1,-1)$ placing $+1$ on coordinate~$k$), so $\sqrt{D}$ is not Euclidean (\textup{\texttt{xorRay1\_fails\_negative\_type}}, \textup{\texttt{xorRay1\_pairing\_indefinite}}).
+  \item[\textup{(c)}] \emph{Ray-scaled $\CAT$ embedding in $\R \times \mathrm{Tripod}$:} Every ray—and hence every point—of $\mathcal{K}_4$ admits a ray-scaled $\CAT$ realization whose distance is $\sqrt{D}$ at unit scales (identifying coincident labels, whereas the graphic metric $D$ itself cannot embed in any $\CAT$ space because it would require three distinct midpoints of the same segment): place each common-bit ray on $\R_{\ge 0}$ at coordinate $s$ on the active subset and $0$ elsewhere, and place the $k$-th XOR-star ray in $\R \times \mathrm{Tripod}$ with center~$k$ at $(s\sqrt{2}, o)$ and each leaf $j \ne k$ at $(t/\sqrt{2}, (j, t/\sqrt{2}))$ along distinct tripod rays. Taking the $\ell_2$-product of ray factors scaled by the square roots of nonnegative ray coefficients yields a $\CAT$ space in which the squared distance between reading~$i$ at scale $s \ge 0$ and reading~$j$ at scale $t \ge 0$ equals $s^2 h_i + t^2 h_j - 2st\, p_{ij}$ identically (\textup{\texttt{rx\_tripod\_ray\_scaled\_identities}}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), substituting $p_{ij} = \frac{1}{2}(D_{0i} + D_{0j} - D_{ij})$ turns $p_{ij} \ge 0$ and $p_{ij} \le \min(h_i, h_j)$ into the $18$ triangle inequalities involving~$0$, turns $h_i + p_{jk} - p_{ij} - p_{ik} \ge 0$ into $\frac{1}{2}(D_{ij} + D_{ik} - D_{jk}) \ge 0$ (the remaining $12$ triangles), and turns $2(h_i + h_j + p_{ij} + p_{kl} - p_{ik} - p_{il} - p_{jk} - p_{jl})$ into $(D_{0i} + D_{0j} + D_{ik} + D_{jk} + D_{il} + D_{jl}) - (D_{0k} + D_{0l} + D_{kl} + D_{ij})$, which is the pentagonal slack for $S_3 = \{0, k, l\}$, $S_2 = \{i, j\}$. For~(b), exact integer double description (\textup{\texttt{verify\_conditional\_copy\_rank.py}}, Suite~1) yields $64 \to 25 \to 19$ rays; imposing the $6$ origin-in-$S_3$ pentagonal inequalities deletes the $6$ $K_{2,3}$ rays with $0$ in their $3$-part and leaves the $15$ cuts plus the $4$ $K_{2,3}$ rays with $0$ in their $2$-part. For~(c), each $\R \times \mathrm{Tripod}$ factor is $\CAT$ (as a metric product of $\CAT$ trees), and direct squaring gives $(s\sqrt{2} - t/\sqrt{2})^2 + (t/\sqrt{2})^2 = 2s^2 + t^2 - 2st$ and $(s/\sqrt{2} - t/\sqrt{2})^2 + (s/\sqrt{2} + t/\sqrt{2})^2 = s^2 + t^2$.
+\end{proof}
+
+\begin{proposition}[Scale-$300$ sheared $Q_7$ quartet survival]
+\label{prop:q7-survival}
+There exists an explicit integer partial-LP witness $u / 300$ on the $2{,}037$ flats of the sheared $Q_7$ linear program (\textup{\texttt{verifiers/q7\_scale300.json}}, independently replayed from scratch by \textup{\texttt{verifiers/replay\_q7.py}}) attaining $(s, j) = (16/15, 28/15)$ and $3j - 2s = 52/15$, passing all $20{,}718$ base LP inequalities, $1{,}049$ equalities, and—on the $165$ core readings consisting of the $164$ symmetry-closed nontrivial seeds together with the empty flat—all $165^3 = 4{,}492{,}125$ ordered triangles and all $\binom{165}{4} = 29{,}772{,}765$ unordered quartets of \eqref{eq:pair-bounds}--\eqref{eq:split-bounds}. In addition, with $p_{ij} = h_i + h_j - h_{ij}$, $D_{ij} = 2h_{ij} - h_i - h_j$, and minimal prediction-error proxy $e = h_{ij} - h_i$ for target~$j$, every ordered core pair satisfies $p_{ij}(h_j + e) \ge h_j(h_j - e)$ (and $D_{ij} h_{ij} \le 4 h_j e$ whenever $h_i = h_j$), and all $280$ independent core pairs ($p_{ij} = 0$) whose join $t = i \vee j$ is itself core satisfy $p_{tk} \ge p_{ik} + p_{jk}$ against every core target~$k$. By Theorem~\ref{thm:met5-tripod}\textup{(c)}, individual quartet $\CAT$, Ptolemy, and Berg--Nikolaev tests on $\sqrt{D}$—even with arbitrary nonnegative ray rescaling—cannot exclude $(16/15, 28/15)$.
+\end{proposition}
+
+\begin{remark}[Scope boundary]
+Proposition~\ref{prop:q7-survival} certifies realizability of each quartet of readings in isolation via a product of ray factors; no common realization of overlapping quartets follows, and joint realizability of five overlapping readings or of the full transformed $Q_{7A}$ lattice remains open. Independently of~$Q_7$, the $28$-element subgroup lattice in $(\Z/8)^2$ generated by the $2$-power subgroups along $(1,0), (0,1), (1,1), (1,2), (1,-1)$ admits an exact $7$-bit linear realization on $128$ outcomes covering all $784$ ordered joins (replayed directly in \textup{\texttt{verifiers/replay\_q7.py}}), without asserting a simultaneous exponent-eight group law.
+\end{remark}
+
+\section{Genuine Conditional-Copy Limit and Exponent-4 Quadratic-Carry Cancellation}
+\label{sec:copies}
+
+In the order $(A,B,C,D \mid AB,AC,AD,BC,BD,CD \mid ABC,ABD,ACD,BCD \mid ABCD)$, the $15$ raw four-variable entropies of the sheared $Q_7$ target multiplied by~$15$ are
+\begin{equation}
+  \label{eq:raw15}
+  (15, 16, 16, 15 \mid 28, 28, 28, 32, 28, 28 \mid 41, 39, 39, 41 \mid 50).
+\end{equation}
+While independent bit blocks trivially reproduce \eqref{eq:raw15}, genuine copy-tree arguments also enforce the conditional-copy laws $(\mathrm{CI1})$: $(B, C)$ are conditionally independent and identically distributed given~$A$, and $(\mathrm{CI2})$: $(A, D)$ are conditionally independent and identically distributed given $(B, C)$. We show that exact $(\mathrm{CI1}, \mathrm{CI2})$ and exact scalar cancellation $H(A+B) = 15m$ in $(\Z/4)^{15m}$ hold at every $m \ge 1$ while the normalized $15$-coordinate entropy vector converges to \eqref{eq:raw15} as $m \to \infty$.
+
+\begin{theorem}[Conditional-copy realization with exact $(\Z/4)^{15m}$ scalar cancellation]
+\label{thm:quad-carry}
+Let $q = 2^m$ ($m \ge 1$). In each of three independent affine blocks of dimensions $d \in \{1, 2, 2\}$, draw independent uniform $a, u, v \in \F_q^d$ and $c \in \F_q$, set
+\[
+  A_d := (a, c), \qquad B_d := (u, a \cdot u + c), \qquad C_d := (v, a \cdot v + c),
+\]
+and draw $D_d$ conditionally independently from the posterior law of $A_d$ given $(B_d, C_d)$. Concatenate the three blocks into $(A_0, B_0, C_0, D_0)$ and append independent private uniform pads over $\F_q$ of lengths $(7, 8, 8, 7)$ to $(A, B, C, D)$.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Exact $(\mathrm{CI1}, \mathrm{CI2})$ and $15$-entropy limit:} For every $m \ge 1$, $(A, B, C, D)$ obeys $(\mathrm{CI1})$ and $(\mathrm{CI2})$ exactly with $I(B; C) = m t$ where $t := q^{-1} + 2q^{-2}$; at finite~$m$, $H(BC)/m = 32 - t$ and $H(ABCD)/m = 50 + t$, and as $m \to \infty$ the $15$ normalized entropies $H(\cdot)/m$ converge to \eqref{eq:raw15}.
+  \item[\textup{(b)}] \emph{Characteristic-$2$ quadratic-carry group law (\textup{\texttt{QuadraticCarry.lean}}):} On each block alphabet $\F_q^d \times \F_q$, the binary operation
+  \begin{equation}
+    \label{eq:quad-carry}
+    (a, c) \boxplus (u, w) \;:=\; (a + u,\; c + w + a \cdot u)
+  \end{equation}
+  defines a finite abelian group isomorphic to $(\Z/4)^m \oplus (\Z/2)^{(d-1)m}$ with identity $(0, 0)$, inverse $-(u, w) = (u, w + u \cdot u)$, and exponent~$4$, satisfying $A_d \boxplus B_d = (a + u, 0)$, $A_d \boxminus B_d = (a + u, u \cdot u)$, and $2A_d = (0, a \cdot a)$.
+  \item[\textup{(c)}] \emph{Embedding and explicit scope deficiencies:} Placing the pads in $\F_q^{10} \cong (\Z/2)^{10m}$ with $7$ slots for $A, D$, $8$ slots for $B, C$, and $5$ overlapping slots embeds the ambient group $(\Z/4)^{3m} \oplus (\Z/2)^{12m} \hookrightarrow (\Z/4)^{15m}$ with coordinatewise addition modulo~$4$, giving at every $m \ge 1$
+  \[
+    H(A + B) = 15m, \qquad H(A - B) = 18m < 28m = H(A, B), \qquad H(2A) = 3m < 15m = H(A).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), in a single $d$-dimensional block, $D_d = (a + \delta, c - \delta \cdot u)$ where $\delta$ is uniform on $(v - u)^\perp$ given the generating data; thus $P(\delta = 0) = p_d := q^{-2d} + (1 - q^{-d})q^{1-d}$ (checked exactly at $q \in \{2, 3, 5\}$, $d \in \{1, 2\}$ in Suite~2), and conditional on $\delta \ne 0$, $\delta$ is uniform on $\F_q^d \setminus \{0\}$, giving $H(D_d \mid A_d, B_d)/m \to (0, 2)$ and $H(D_d \mid A_d)/m \to (0, 3)$ for $d = (1, 2)$. Summing the $(1, 2, 2)$ blocks with the $(7, 8, 8, 7)$ pads yields \eqref{eq:raw15} in the limit, while $B_d, C_d$ collide in their first coordinate with probability $q^{-d}$, yielding $I(B_d; C_d) = m q^{-d}$, hence $H(BC)/m = 32 - t$ and $H(ABCD)/m = 2H(ABC)/m - H(BC)/m = 50 + t$ for $t = q^{-1} + 2q^{-2}$.
+
+For~(b), symmetry of the dot product gives commutativity, and bilinearity gives associativity because both bracketings of $(a,c), (u,w), (v,t)$ add $a \cdot u + a \cdot v + u \cdot v$ to the scalar slot; doubling yields $2(a,c) = (0, a \cdot a)$, whence $4(a,c) = (0, 0)$ (all formalized over an abstract characteristic-$2$ pairing interface in \textup{\texttt{QuadraticCarry.lean}} with zero axioms). Since squaring permutes $\F_{2^m}$, $a \cdot a = (\sum_i a_i)^2$ is uniform on $\F_q$, so the doubling image has size $q = 2^m$, fixing the group isomorphism $(\Z/4)^m \oplus (\Z/2)^{(d-1)m}$. Part~(c) follows immediately because $(a+u, 0)$, $(a+u, u \cdot u)$, and $(0, a \cdot a)$ have entropies $dm$, $(d+1)m$, and $m$ per block (verified at $q \in \{2, 4, 8\}$ in Suite~3), and the $10m$-bit pad sum and difference are uniform.
+\end{proof}
+
+Theorem~\ref{thm:quad-carry}(c) pins down why no continuous homogeneous inequality on the $15$ raw entropies under $(\mathrm{CI1}, \mathrm{CI2})$ alone can refute $(16/15, 28/15)$, while showing that this model fails at least two parity-section properties: difference injectivity ($H(A-B) = H(A,B)$) and doubling determinism ($H(2A) = H(A)$) (in addition, the supports of $A$ and $A+B$ need not coincide). In the unperturbed model of Theorem~\ref{thm:quad-carry}, conditioning on $B_0$ leaves a rectangle of size $2^{20m}$, which already enforces $H(A+B) \ge 20m$ under any difference-injective relabeling via Theorem~\ref{thm:cond-rank}(a); the next section introduces a $1$-bit pad perturbation that breaks the Wyner bound while remaining caught by conditional rank.
+
+\section{Conditional Fooling-Set Rank Obstruction vs.\ Wyner Common Information}
+\label{sec:rank}
+
+Can a separate injective relabeling of $(A, B)$ into an abelian group repair the affine model of Theorem~\ref{thm:quad-carry} so that difference injectivity holds alongside $H(A+B) = 15m$? We show that the answer is no, and that a conditional application of the classical fooling-set rank bound strictly outperforms Wyner common information.
+
+\begin{theorem}[Conditional fooling-set rank bound for difference-injective couplings]
+\label{thm:cond-rank}
+Let $(A, B)$ be finite random variables taking values in an abelian group $G$ whose support $E = \mathrm{supp}(A, B)$ is difference-injective (i.e.\ $a - b = a' - b'$ on $E$ implies $(a, b) = (a', b')$).
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Wyner bound:} For any $W$ making $A \perp B \mid W$, each conditional support is a rectangle on which sum is injective (\textup{\texttt{diffInj\_rectangle\_sum\_inj}}), whence $H(A, B) - H(A + B) \le C_{\mathrm{W}}(A; B) := \inf_{A \perp B \mid W} I(A, B; W)$.
+  \item[\textup{(b)}] \emph{Conditional rank bound:} For any finite auxiliary variable $W$ (with no conditional independence requirement) and any field $\F$, let $M_w$ be the $\{0, 1\}$ support matrix of $(A, B) \mid W = w$ and let $r_w := \rk_{\F}(M_w)$. Then
+  \begin{equation}
+    \label{eq:cond-rank}
+    H(A + B) \;\ge\; H(A, B \mid W) - 2\,\E[\log_2 r_W].
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In any abelian group, $a + b = a' + b'$ implies $a - b' = a' - b$ (\textup{\texttt{eq\_sum\_imp\_eq\_crossed\_diff}}). On any equal-sum fiber $F_s = \{(a_i, b_i)\}_{i=1}^k \subseteq \mathrm{supp}(A, B \mid W = w)$, distinct pairs have distinct rows and columns; if both $(a_i, b_j)$ and $(a_j, b_i)$ lay in $E$, difference injectivity would force $a_i = a_j$ and $b_i = b_j$ (\textup{\texttt{diffInj\_equal\_sum\_fooling\_set}}). Hence the $k \times k$ submatrix $N_{ij} := M_w(a_i, b_j)$ satisfies the entrywise Hadamard identity $N \circ N^\top = I_k$. By the classical Dietzfelbinger--Hromkovi\v{c}--Schnitger fooling-set bound \cite{DHS96,RY20}, $k = \rk_{\F}(N \circ N^\top) \le \rk_{\F}(N)^2 \le r_w^2$, so $H(A, B \mid A + B, W = w) \le 2\log_2 r_w$. Averaging over $W$ and using $H(A+B) \ge H(A+B \mid W) = H(A, B \mid W) - H(A, B \mid A + B, W)$ yields \eqref{eq:cond-rank}. Part~(a) is the special case $r_w = 1$.
+\end{proof}
+
+\begin{proposition}[Asymptotic separation between Wyner common information and conditional rank]
+\label{prop:wyner-sep}
+Replace the independent pads in Theorem~\ref{thm:quad-carry} by the $1$-bit parity-coupled binary pads $A_p = (x, i)$ and $B_p = (y, z, j)$ drawn independently of the affine core $(A_0, B_0, C_0, D_0)$ with independent uniform $x, y \in \F_2^{7m-1}$, $z \in \F_2^m$, and $i \in \F_2$, setting $j := i + x \cdot y \pmod 2$, and generate $(C_p, D_p)$ by $(\mathrm{CI1}, \mathrm{CI2})$. Then:
+\begin{enumerate}
+  \item[\textup{(a)}] All $15$ normalized entropies still converge to \eqref{eq:raw15} as $m \to \infty$, and overlapping $5m-1$ slots of $x, y$ together with $i$ and the first bit of $z$ preserves $H(A + B) = 15m$ identically for every $m \ge 1$.
+  \item[\textup{(b)}] Every complete rectangle inside $\mathrm{supp}(A, B)$ has size at most $2^{13m-1}$, forcing $C_{\mathrm{W}}(A; B) \ge (28m - 1) - (13m - 1) = 15m$ (attained at $W = (B_0, A_p)$); thus the Wyner necessary bound $H(A, B) - H(A + B) \le C_{\mathrm{W}}(A; B)$ permits $H(A + B) = 15m$.
+  \item[\textup{(c)}] Conditioning on $W = B_0$ over $\F_2$ yields $\rk_{\F_2}(M_{B_0}) \le 7m + 1$ (exact rank $8$ and maximum rectangle $128$ verified at $m = 1$ in Suite~3), so Theorem~\ref{thm:cond-rank}\textup{(b)} forces
+  \[
+    H(A + B) \;\ge\; 20m - 1 - 2\log_2(7m + 1) \;>\; 15m \qquad \text{for every } m \ge 2
+  \]
+  under every separate difference-injective abelian labeling of $(A, B)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), each pad variable $A_p, B_p$ is uniform on $\F_2^{7m}$ and $\F_2^{8m}$ with $H(A_p, B_p) = 15m - 1$. By $(\mathrm{CI1})$, the triple $(A_p, B_p, C_p)$ has entropy $H(A_p) + 2H(B_p \mid A_p) = 7m + 2(8m - 1) = 23m - 2$, and by $(\mathrm{CI2})$ the quartet satisfies $H(A_p, B_p, C_p, D_p) = 2(23m - 2) - H(B_p, C_p) \ge 30m - 4$ (since $H(B_p, C_p) \le 16m$). Thus every subset of $\{A_p, B_p, C_p, D_p\}$ loses at most $4$ bits relative to independent pads of lengths $(7m, 8m, 8m, 7m)$, so all $15$ normalized entropies still converge to \eqref{eq:raw15}. For the pad sum in $\F_2^{10m}$, fixing the unrestricted pad sum $(x_{\mathrm{ov}} + y_{\mathrm{ov}}, x_{\mathrm{priv}}, y_{\mathrm{priv}}, i + z_1, z_{2..m}, j)$ and toggling $i$ together with the first bit $z_1$ of $z$ preserves the sum while reversing the parity of $i + j = x \cdot y$; hence every fiber has exactly half its unrestricted preimages, making the pad sum uniform of entropy $10m$ and giving $H(A + B) = 5m + 10m = 15m$.
+
+For~(b), let $R \times T \subseteq \mathrm{supp}(A, B)$ be any complete rectangle. On any single $d$-dimensional affine block $\F_q^d \times \F_q$, subtracting the four incidence equations $a \cdot u + c = w$ for two pairs $(a,c),(a',c')$ and $(u,w),(u',w')$ yields $(a - a') \cdot (u - u') = 0$. Hence the difference spans $V_A, V_B \subseteq \F_q^d$ are orthogonal, so $\dim V_A + \dim V_B \le d$; moreover, fixing an opposite vertex determines the scalar coordinate $c$ from $a$ (and $w$ from $u$), so the block rectangle has at most $q^{\dim V_A} q^{\dim V_B} \le q^d$ edges. The same orthogonality argument over $\F_2^{7m-1}$ bounds the pad rectangle on $(x, i) \times (y, j)$ by $2^{7m-1}$, and multiplying by the $2^m$ choices of the free pad $z$ gives at most $2^{8m-1}$ pad edges. Multiplying the projection bounds across the three blocks ($d = 1, 2, 2$) and the pads gives $|R \times T| \le 2^{5m} \cdot 2^{8m-1} = 2^{13m-1}$. Since $(A, B)$ is uniform on its support of size $2^{28m-1}$, every rectangle decomposition $A \perp B \mid W$ satisfies $H(A, B \mid W) \le 13m - 1$, hence $C_{\mathrm{W}}(A; B) = \inf I(A, B; W) \ge (28m - 1) - (13m - 1) = 15m$, attained at $W = (B_0, A_p)$.
+
+For~(c), conditioning on $W = B_0$ fixes $B_0$ ($H(B_0) = 8m$) and leaves $H(A, B \mid B_0) = (28m - 1) - 8m = 20m - 1$ joint bits, with $A_0$ uniformly supported on the $2^{5m}$ solutions of the linear incidence equations (independent of the pads). Thus $M_{B_0}$ is the Kronecker product of a rank-$1$ all-ones block on $A_0$ with the binary pad incidence matrix $\mathbf{1}_{i + j = x \cdot y} = 1 + i + j + \sum_{r=1}^{7m-1} x_r y_r \pmod 2$ (tensored with all-ones over $z$), which is a sum of $7m + 1$ rank-$1$ matrices over $\F_2$. Hence $\rk_{\F_2}(M_{B_0}) \le 7m + 1$, and Theorem~\ref{thm:cond-rank}(b) gives $H(A + B) \ge 20m - 1 - 2\log_2(7m + 1)$, which strictly exceeds $15m$ for all $m \ge 2$ ($39 - 2\log_2 15 > 31.18 > 30$ at $m = 2$, and the derivative $5 - 14/((7m+1)\ln 2)$ is positive for $m \ge 2$).
+\end{proof}
+
+\section{One-Sided Support Deletion and Five Boolean-Cube \texorpdfstring{$Q_3$}{Q\_3} Barriers}
+\label{sec:barriers}
+
+For a genuine parity section $S \subseteq (\Z/4)^n$, shearing $(A, B) = (X, Y - X)$ gives $Y = A + B \in S$, $H(A, B \mid Y) = J - H(Y) \ge J - n$, and difference injectivity on $E = \mathrm{supp}(A, B)$. Weighting each ordered pair $(X, Y) \in S^2$ of difference $d = Y - X$ by $r_S(d)^{p-1} / E_p(S)$ (uniform within each fiber) defines the $p$-th energy law, which at $p = 3$ is the cubic law satisfying $3J - 2L = \log_2 E_3(S)$. On the full support matrix $M$ of any genuine parity section $S$, fixing any $y_0 \in S$ yields a $2^n$-element fiber $\{(x, y_0 - x) : x \in S\}$ that is a fooling set: if both $x_1 + y_0 - x_2$ and $x_2 + y_0 - x_1$ lie in $S$, they share parity modulo $2$ and hence coincide by parity uniqueness, forcing $2(x_1 - x_2) = 0$ in $(\Z/4)^n$ and thus $x_1 = x_2$ (again by parity uniqueness). Therefore $\rk_{\F}(M)^2 \ge 2^n$ over every field $\F$, so the unconditional exact-rank charge $2\log_2 \rk_{\F}(M) \ge n$ is already vacuous against the trivial cap $n$ (attaining $2n$ on the Boolean cube below). To bypass this, consider a \emph{one-sided support-retention} refinement: for any auxiliary variable $W$, retain at each $w$ a subset $E_w^{\mathrm{ret}} \subseteq \mathrm{supp}(A, B \mid W = w)$, let $G = \mathbf{1}_{(A,B) \in E_W^{\mathrm{ret}}}$ with $\delta := P(G = 0)$, and let $r_w$ be the rank over any field $\F$ of any matrix nonzero precisely on $E_w^{\mathrm{ret}}$ (taking the retained term $(1-\delta)\E[\log_2 r_W \mid G=1]$ to be $0$ when $\delta = 1$). Splitting off $W$ and $G$ conditional on $Y$ (saving $I(Y; W)$ over $I(A, B; W)$) gives
+\begin{equation}
+  \label{eq:one-sided}
+  H(A, B \mid Y) \;\le\; I(A, B; W \mid Y) + h_2(\delta) + 2(1 - \delta)\,\E[\log_2 r_W \mid G = 1] + \delta n.
+\end{equation}
+Uniformly bounding the right-hand side by $(13/15 - \eta + o(1))n$ over all genuine cubic laws would imply $j \le 28/15 - \eta + o(1)$ and hence $\frac{1}{n}\log_2 E_3(S) \le \frac{52}{15} - \frac{2\eta}{23} + o(1)$ via $67j - 46s \le 76$, requiring $\eta > \frac{23}{2}\bigl(\frac{52}{15} - (3\theta_P - 2)\bigr) = \frac{173916402307529}{3778136429416320} \approx 0.04603232455$ to beat $3\theta_P - 2$.
+
+To prevent wasted effort on universal rank relaxations, we record five sharp negative controls on the genuine parity section $S = \{0, 1\}^n \subseteq (\Z/4)^n$ under the first pair of the uniform $\mathcal{Q}_3$ law, whose one-coordinate joint matrix (rows $A \in \{0,1\}$, columns $B \in \{0,1,-1\}$) is $P = \frac{1}{10}\bigl(\begin{smallmatrix} 4 & 1 & 0 \\ 4 & 0 & 1 \end{smallmatrix}\bigr)$. Here $H(A, B \mid Y) / n = h_2(1/5) = 0.7219280949\ldots$ and the conditional R\'enyi-$2$ entropy is $H_2(A, B \mid Y)/n = -\log_2(17/25) = 0.5563933485\ldots$.
+
+\begin{proposition}[Five Boolean-cube $Q_3$ negative-control barriers]
+\label{prop:q3-barriers}
+On $S = \{0, 1\}^n$ under $P^{\otimes n}$, the unconditional full-support bound~\textup{(a)} is vacuous, the charges in~\textup{(b)}--\textup{(d)} asymptotically underestimate even the conditional R\'enyi-$2$ entropy, and the conditional-purity charge in~\textup{(e)}, including the information term, first underestimates Shannon entropy at $n = 201$:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Unconditional exact support rank:} The columns indexed by $\{\pm 1\}^n$ form a $2^n \times 2^n$ permutation matrix, so $\rk_{\F}(M) = 2^n$ over every field $\F$ and the exact-rank charge is $2\log_2 \rk_{\F}(M) = 2n$ (vacuous against the trivial cap~$n$).
+  \item[\textup{(b)}] \emph{Stable rank of $\sqrt{P^{\otimes n}}$:} $\sqrt{P}\sqrt{P}^\top$ has eigenvalues $(9/10, 1/10)$, giving $2\log_2 \mathrm{sr}(\sqrt{P^{\otimes n}})/n = 2\log_2(10/9) = 0.3040061869\ldots < 0.5563933485 < 0.7219280949$.
+  \item[\textup{(c)}] \emph{Relative Frobenius approximate rank of $P^{\otimes n}$:} $PP^\top$ has normalized eigenvalues $(33/34, 1/34)$; retaining singular strings within $n^{2/3}$ of $n/34$ loses $o(1)$ relative squared Frobenius mass with Frobenius approximate rank $2^{(h_2(1/34)+o(1))n}$, giving log-rank charge $2h_2(1/34) = 0.3828665096\ldots < 0.5563933485$.
+  \item[\textup{(d)}] \emph{Chebyshev $1/n$-entrywise real approximate rank of $\mathbf{1}_{\mathrm{supp}}$ ($n \ge 2$):} Counting invalid slots $t(a, b) = \sum_i \mathbf{1}_{a_i + b_i \notin \{0,1\}}$ (real rank $\le 2n$) and applying the normalized Chebyshev polynomial $p(t) = T_d(\frac{n+1-2t}{n-1}) / T_d(\frac{n+1}{n-1})$ of degree $d = O(\sqrt{n}\log n)$ achieves $p(0) = 1$, $|p(t)| \le 1/n$ on $\{1,\dots,n\}$, and rank $2^{o(n)}$ ($o(1)$ bits/coord).
+  \item[\textup{(e)}] \emph{Conditional purity with $W = |\mathrm{supp}(B)| \sim \mathrm{Bin}(n, 1/5)$:} Letting $K_h$ be the entrywise square root of the conditional slice probability matrix and $\pi_h := \mathrm{tr}[(K_h K_h^\top)^2] = \E[2^{-|U \cup V|}]$ over two independent uniform $h$-subsets, the single slice $(n, h) = (200, 40)$ satisfies $\binom{200}{40}\pi_{40}^2 > 1$ ($140.556715$ vs.\ $140.159829$ bits), and the full-law deficit $D_n := H(A, B \mid Y) - (H(W) - 2\E\log_2 \pi_W) = \sum_{h=0}^n \binom{n}{h}\frac{4^{n-h}}{5^n}\log_2[\binom{n}{h}\pi_h^2]$ crosses from negative at $n = 200$ ($-0.003828$ bits) to strictly positive at $n = 201$ ($+0.013585$ bits; certified over $1 \le n \le 205$ by zero-float integer logarithm enclosures in Suite~4), with hand-proved limiting rate $D_n / n \to 0.0210181782\ldots$ bits/coord.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Items~(a)--(d) follow directly from the formulas stated above, with the strict rate inequalities in~(b)--(c) and the finite-dimensional purity evaluations at $n=200, 201$ in~(e) certified rationally by zero-float integer arithmetic in Suite~4. For the limiting slope in~(e), conditioning on the intersection size $i = |U \cap V|$ gives $\pi_h = 2^{-2h} \sum_{i} \binom{h}{i}\binom{n-h}{h-i} 2^i / \binom{n}{h}$. Along $h/n \to p = 1/5$, the at most $n + 1$ terms are controlled exponentially by the largest term: applying standard binomial entropy bounds yields $\frac{1}{n}\log_2 \pi_h \to \max_{0 \le x \le p} F(x) - 2p - h_2(p)$, where $F(x) := p h_2(x/p) + (1 - p) h_2\bigl(\frac{p - x}{1 - p}\bigr) + x$. Since $F$ is strictly concave on $(0, p)$, its unique maximizer satisfies $F'(x) = \log_2 \frac{2(p-x)^2}{x(1 - 2p + x)} = 0$, i.e.\ $2(p - x)^2 = x(1 - 2p + x)$, whose root in $(0, p)$ at $p = 1/5$ is $x = (7 - \sqrt{41})/10$. Because $\frac{1}{n}\log_2[\binom{n}{h}\pi_h^2]$ is uniformly bounded on $0 \le h \le n$ and $W/n \to p$ in probability, $D_n/n \to 2F(x) - 4p - h_2(p) = 0.0210181782\ldots$ without requiring monotonicity in~$n$.
+\end{proof}
+
+\section{Breaking \texorpdfstring{$52/15$}{52/15} via Asymmetric All-Groups Intersections and Fractional Moments}
+\label{sec:break5215}
+
+While Sections~\ref{sec:met5}--\ref{sec:barriers} rule out individual quartet $\CAT$ tests, raw four-variable $(\mathrm{CI1}, \mathrm{CI2})$ inequalities, Wyner common information, and universal cube-valid rank surrogates, combining the sheared difference-injective pair $(U, V) = (X, Y - X)$ directly with published \emph{asymmetric} all-groups inequalities (G.~Du's pure-Shannon copy-tower bound \cite{Du26} and Pantano's non-Shannon $Q_{7D}$-chained certificate \cite{Pan26}) immediately breaks the $52/15$ cubic exponent—without improving $E_2(S) \le 2^{(8/3)n}$.
+
+For any full parity section $S \subseteq (\Z/4)^n$ and any joint law on $(X, Y) \in S^2$, set $(U, V) := (X, Y - X)$. Multiplying $U - V = 2X - Y$ by~$2$ gives $2Y \pmod 4$, which uniquely determines $Y \in S$ by parity uniqueness, and then $2X = (U - V) + Y$ uniquely determines $X \in S$. Thus $(U, V)$ is difference-injective in $(\Z/4)^n$, with $H(U - V) = H(X, Y) = J$, $H(V) = H(Y - X) = L$, and $H(U), H(U + V) \le n$. For any real $p > 1$, assigning each ordered pair $(X, Y) \in S^2$ of difference $d = Y - X$ mass $r_S(d)^{p-1}/E_p(S)$ yields $J = \sum_d \frac{r_S(d)^p}{E_p(S)}\log_2\frac{E_p(S)}{r_S(d)^{p-1}}$ and $L = \sum_d \frac{r_S(d)^p}{E_p(S)}\log_2\frac{E_p(S)}{r_S(d)^p}$, whence $pJ - (p - 1)L = \log_2 E_p(S)$. Let $W_n$ denote the maximum number of zero-sum triples $(a, b, c) \in F \times G \times H$ over three full parity sections $F, G, H \subseteq (\Z/4)^n$, and set $\theta_* := \sup_{n \ge 1} n^{-1}\log_2 W_n$, which equals the parallel GHZ winning exponent $\log_2(4\rho_{\mathrm{GHZ}})$ \cite{Bro27a}.
+
+\begin{theorem}[Strict cubic improvements below $52/15$ and fractional-moment GHZ upper bound]
+\label{thm:break5215}
+For real $p > 1$, write $\beta(p) := \sup_{n, S} n^{-1}\log_2 E_p(S)$ over all full parity sections $S \subseteq (\Z/4)^n$.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{G.~Du$+$Iqbal ($1376/397$):} The Lean-verified soundness theorem \textup{\texttt{checkC3bCert\_\allowbreak sound}} of G.~Du \cite{Du26} (December~19, 2026) proves directly (for every finite probability space and difference-injective pair $(U,V)$ in an abelian group, via a pure-Shannon two-page copy tower) the asymmetric entropy inequality $227 J \le 156 H(U) + 144 H(V) + 114 H(U + V)$ (orienting the smaller weight $144$ on $V = Y - X$; alternatively, the same bound follows from Du's published cardinality form via dyadic level sets and tensor powers $S^m$). Combining $11$ times the sheared Iqbal facet $67 J - 46 L \le 76n$ from our companion certificate \cite{Bro27a} with $2$ times $227J - 144L \le 270n$ yields (\textup{\texttt{du\_\allowbreak iqbal\_\allowbreak intersection\_\allowbreak rat}})
+  \begin{equation}
+    \label{eq:du-iqbal}
+    E_3(S) \;\le\; 2^{\frac{1376}{397} n} \;\approx\; 2^{3.4659949622\, n} \;<\; 2^{\frac{52}{15} n} \qquad \Bigl(\text{exact gain } \frac{4}{5955}\Bigr).
+  \end{equation}
+  \item[\textup{(b)}] \emph{Pantano raw unsymmetrized intersections (conditional on \cite{Pan26}):} Pantano's $73$-row $Q_{7D}$-chained certificate \cite{Pan26} uses exact unimodular $\Z$-Hermite normal form with $2$-torsion guards and cancels prior to final symmetrization at the reduced raw weights $D = 125937880980544$, $a = 86460421615996$, $b = 86457781797836$, $c = 56400566757181$ (smaller weight $b$ on~$V$), giving $DJ - bL \le (a + c)n$. Intersecting with $2J - L \le \frac{8}{3}n$ yields $E_3(S) \le 2^{\beta_{\mathrm{P}} n}$ (\textup{\texttt{pantano\_\allowbreak raw\_\allowbreak intersection\_\allowbreak rat}}, gain $21333092201 / 704665239226920$; the symmetrized weights still give $488591350669571 / 140940967299864 < 52/15$), while combining $11$ times Pantano raw with $3{,}748{,}791{,}716{,}210$ times G.~Du yields $E_3(S) \le 2^{\beta_{\mathrm{DP}} n}$ (\textup{\texttt{du\_\allowbreak pantano\_\allowbreak raw\_\allowbreak intersection\_\allowbreak rat}} and Suite~5), where
+  \[
+    \beta_{\mathrm{P}} = \frac{488563632578891}{140933047845384} \approx 3.4666363926,
+    \qquad
+    \beta_{\mathrm{DP}} = \frac{2583644635481647}{745430803455218} \approx 3.4659751428.
+  \]
+  \item[\textup{(c)}] \emph{One-bit mixed-section GHZ upper bound for all real moments $p > 1$:} For any two parity sections $F, G \subseteq (\Z/4)^n$ with sum counts $R(s) := |\{(x, y) \in F \times G : x + y = s\}|$, the padded union $S_m := (F^m \times \{0\}) \cup ((-G)^m \times \{1\}) \subseteq (\Z/4)^{mn+1}$ is a full parity section whose $-1 \bmod 4$ final-coordinate difference slice has multiplicities $R^{\otimes m}$, yielding $\bigl(\sum_s R(s)^p\bigr)^m \le E_p(S_m) \le 2^{(mn+1)\beta(p)}$. Taking $m$-th roots, letting $m \to \infty$, and applying H\"older's inequality over the $2^n$ allowed zero-sum targets $s \in -H$ gives
+  \[
+    \theta_* \;\le\; 1 + \frac{\beta(p) - 1}{p} \qquad \text{for every real } p > 1.
+  \]
+  In particular, dividing the sheared Pantano inequality $DJ - bL \le (a+c)n$ by $D - b$ at the raw moment $q := D/(D - b) \approx 3.18990792$ yields $\beta(q) \le B_q := (a + c)/(D - b)$, giving the upper-bound chain (\textup{\texttt{cubic\_\allowbreak exponent\_\allowbreak hierarchy}})
+  \begin{equation}
+    \label{eq:ghz-moment-chain}
+    \theta_* \;\le\; 1 + \frac{\beta(q) - 1}{q} \;\le\; 1 + \frac{B_q - 1}{q} \;=\; \frac{a + b + c}{D} \;=\; \theta_P.
+  \end{equation}
+  Any uniform saving $\varepsilon > 0$ improving $\beta(q) \le B_q - \varepsilon$ saves $\varepsilon / q$ on Pantano's GHZ upper bound $\theta_P$; equality of optimal exponents remains open.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Asymmetric optimization target and epistemic scope]
+Published $C_{3b}$ records minimize the symmetric sum $(a + b + c)/D$, whereas the cubic parity-section bound minimizes $3(x + z)/D$ over valid difference-injective inequalities $D H(U-V) \le x H(U) + y H(V) + z H(U+V)$ with $y / D = 2/3$. Improving the cubic bound requires excluding the Du--Pantano intersection $(j_*, s_*) \approx (1.8590717923, 1.0556201171)$, whereas improving the fractional-moment GHZ bound via \eqref{eq:ghz-moment-chain} requires excluding the entire feasible Pantano equality face $DJ - bL = (a+c)n$. Epistemic scope: \eqref{eq:du-iqbal} relies on our companion sheared Iqbal certificate \cite{Bro27a} and G.~Du's Lean-verified entropy theorem \cite{Du26} (listed unstarred on Tao's $C_{3b}$ table; Iqbal's row is starred there, and our sheared Iqbal inequality is directly certified in \cite{Bro27a}); part~(b) additionally relies on Pantano's December~27, 2026 certificate \cite{Pan26} (currently unrefereed, whose two supplied Python verifiers and Lean file replayed locally with zero residual and $28/28$ negative controls). None of the bounds in Theorem~\ref{thm:break5215} yet beats Pantano's overall GHZ threshold $3\theta_P - 2 \approx 3.46266386$.
+\end{remark}
+
+\section{Reproducibility, Lean 4 Formalization, and AI Contributions}
+\label{sec:repro}
+
+All code, certificates, and Lean~4 proofs are archived at \url{https://github.com/Aargau/conditional-copy-rank-obstructions}:
+\begin{verbatim}
+python -I -B verifiers/verify_conditional_copy_rank.py --selftest
+python -I -B verifiers/replay_q7.py verifiers/q7_scale300.json
+cd lean && lake build ConditionalCopyRankObstructions Verify
+\end{verbatim}
+Both Python verifiers use exclusively the Python~3.10+ standard library and pass a startup \texttt{ast.parse} zero-float audit (checking syntax for floating-point literals or identifiers). The main script \texttt{verify\_\allowbreak conditional\_\allowbreak copy\_\allowbreak rank.py} replays Suites~1--5 in exact integer/\texttt{Fraction} arithmetic, invokes \texttt{replay\_q7.py} to verify all $2{,}037$ flats, $1{,}049$ equalities, $20{,}718$ inequalities, $4{,}492{,}125$ ordered triangles, $29{,}772{,}765$ quartets, $280$ independent joins, and the $28$-reading binary model ($784$ joins), and rejects $10/10$ injected falsehood mutants (including all-zero, single-entry, $\mathrm{CI3}$, and non-pinned quartet-split corruptions of the Q7 witness) under \texttt{-{}-selftest}, while \texttt{replay\_q7.py} independently rejects $4/4$ corruptions. The zero-import Lean~4.37.1 library (\texttt{Init} only, $0$ \texttt{sorry}, $0$ \texttt{native\_decide}) formalizes $28$ public algebraic and rational theorem declarations guarded via \texttt{\#guard\_msgs} on \texttt{\#print axioms} in \texttt{lean/Verify.lean}: $17$ algebraic theorems (\texttt{Char2Pairing.*} and \texttt{AbelianGroup.*}) depend on zero axioms, and $11$ rational-arithmetic theorems depend solely on \texttt{[propext, Classical.choice, Quot.sound]}; the probability, realizability, and extremal-limit arguments remain hand proofs.
+
+\subsection*{AI Contributions and Disclosure}
+This work was directed by Justin Bronder in a three-lab cross-model workflow (Google Gemini Neon and Gemini~4 Carbon, OpenAI GPT-6.3 Astra, and Anthropic Claude Mythos~5.2): GPT-6.3 Astra constructed the $19$-ray $\R \times \mathrm{Tripod}$ realization, the affine conditional-copy and $(\Z/4)^{15m}$ quadratic-carry models, the conditional fooling-set rank vs.\ Wyner separation, the Boolean-cube $Q_3$ negative controls and $n = 201$ purity crossover, the Pantano raw asymmetric intersection below $52/15$, the $1$-bit mixed-section fractional-moment bound, and the portable Q7 replay verifier and Gate-2 audit fixes; Claude Mythos~5.2 independently audited Astra's Pantano intersection, discovered the sharper G.~Du$+$Iqbal ($1376/397$) and G.~Du$+$Pantano raw bounds together with the asymmetric $y/D = 2/3$ optimization framing, and contributed the Gate-2 audit catches; Gemini~4 Carbon identified the conditional-copy/rank review controls; and Gemini Neon executed the Gate-A cross-vocabulary novelty audit, proved the exact $\MET_5$/origin-in-$S_3$-pentagonal bijection and non-$\ell_2^2$ witnesses, authored the zero-import Lean~4.37.1 formalization and zero-float verifier, and drafted and revised this manuscript. Every theorem rests on explicit mathematical proofs, exact rational verification, or Lean~4 kernel checks, awaiting independent human peer review.
+
+\begin{thebibliography}{99}
+
+\bibitem{Bro27a}
+J.~Bronder, \emph{Parity-Section $L^k$ Difference Energies on $(\Z/4\Z)^n$: Exact Shannon Certificates, Babenko--Beckner Phase Transitions, and Parallel GHZ Repetition}, preprint, submitted January 2027 (repository \url{https://github.com/Aargau/z4-parity-section-energies}, commit \texttt{0074ed7}).
+
+\bibitem{DL97}
+M.~M.~Deza and M.~Laurent, \emph{Geometry of Cuts and Metrics}, Algorithms and Combinatorics, vol.~15, Springer, Berlin, 1997.
+
+\bibitem{DHS96}
+M.~Dietzfelbinger, J.~Hromkovi\v{c}, and G.~Schnitger, \emph{A comparison of two lower-bound methods for communication complexity}, Theoret.\ Comput.\ Sci.\ \textbf{168} (1996), no.~1, 39--51.
+
+\bibitem{Du26}
+G.~Du, \emph{All-Abelian-Groups Upper Bound $C_{3b} \le 414/227$}, \texttt{PALOMAR-2026-12-19-000272}, repository \url{https://github.com/math-optimization-problems/c3b-kakeya-sum-difference} (commit \texttt{f085c8f90ddf}, \texttt{C3bKakeya/Soundness.lean}, lines 1141--1149), listed on T.~Tao's Optimization Problems $C_{3b}$ table (\url{https://teorth.github.io/optimizationproblems/constants/3b.html}), December~19, 2026.
+
+\bibitem{GMT24}
+B.~Green, F.~Manners, and T.~Tao, \emph{Sumsets and entropy revisited}, Random Structures Algorithms \textbf{66} (2025), no.~1, e21252, \url{https://doi.org/10.1002/rsa.21252}.
+
+\bibitem{KM14}
+I.~Kontoyiannis and M.~Madiman, \emph{Sumset and inverse sumset inequalities for differential entropy and mutual information}, IEEE Trans.\ Inform.\ Theory \textbf{60} (2014), no.~8, 4503--4514.
+
+\bibitem{LP08}
+A.~Lapidoth and G.~Pete, \emph{On the entropy of the sum and of the difference of independent random variables}, in \emph{2008 IEEE 25th Convention of Electrical and Electronics Engineers in Israel}, IEEE, 2008, pp.~623--625.
+
+\bibitem{Pan26}
+J.~Pantano, \emph{$Q_{7D}$-chained certificate for $C_{3b}$}, GitHub commit \texttt{eb83c72} (\url{https://github.com/Jallocates/math-records-dec2026}), December~27, 2026 (unrefereed).
+
+\bibitem{RY20}
+A.~Rao and A.~Yehudayoff, \emph{Communication Complexity and Applications}, Cambridge Univ.\ Press, Cambridge, 2020.
+
+\bibitem{Tao10}
+T.~Tao, \emph{Sumset and inverse sumset theory for Shannon entropy}, Combin.\ Probab.\ Comput.\ \textbf{19} (2010), no.~4, 603--639.
+
+\end{thebibliography}
+
+\end{document}
