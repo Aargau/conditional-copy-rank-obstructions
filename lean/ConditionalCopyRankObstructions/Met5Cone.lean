@@ -6,14 +6,13 @@ Formalizes:
 1. Exact linear isomorphism `hpToD` between the 10-coordinate four-reading pairing vector
    `(h_1..h_4, p_{12}..p_{34})` and the 10-edge distance vector `D` on `K_5` (`{0,1,2,3,4}`):
    `D_{0i} = h_i`, `D_{ij} = h_i + h_j - 2 p_{ij}`.
-2. Exact algebraic identities proving all 6 oriented split bounds equal `2` times the 6
-   Deza--Laurent pentagonal inequalities with distinguished origin `0` on the 3-point side
-   (`S_3 = {0, k, l}`, `S_2 = {i, j}`).
-3. Exact verification that all 19 extreme rays (15 common-bit cut rays + 4 XOR-star `K_{2,3}`
-   rays) satisfy all 40 defining inequalities of the cone, that every XOR-star ray fails
-   negative type (`cᵀ D c = 12 > 0`) and has an indefinite pairing matrix (`vᵀ P v = -1 < 0`),
-   and that the ray-scaled `ℝ × Tripod` squared-distance formula reproduces `2s² + t² - 2st`
-   and `s² + t²` identically for all `s, t : Rat`.
+2. Exact algebraic identities proving all 6 Deza--Laurent pentagonal slacks with
+   distinguished origin `0` on the 3-point side (`S_3 = {0, k, l}`, `S_2 = {i, j}`)
+   equal `2` times the 6 oriented split slacks.
+3. Exact verification that the canonical XOR-star `K_{2,3}` ray fails negative type
+   (`cᵀ D c = 12 > 0`) and has an indefinite pairing matrix (`vᵀ P v = -1 < 0`), and
+   that the ray-scaled `ℝ × Tripod` squared-distance formula (with CAT(0) distance `√D`
+   at unit scales) reproduces `2s² + t² - 2st` and `s² + t²` identically for all `s, t : Rat`.
 -/
 
 set_option autoImplicit false
@@ -103,7 +102,7 @@ def pentSlack_013_24 (d : Dist5) : Rat :=
 def pentSlack_012_34 (d : Dist5) : Rat :=
   (d.d03 + d.d04 + d.d13 + d.d14 + d.d23 + d.d24) - (d.d01 + d.d02 + d.d12 + d.d34)
 
-/-- All 6 oriented split bounds equal `2` times the 6 origin-in-`S_3` pentagonal slacks. -/
+/-- All 6 origin-in-`S_3` pentagonal slacks equal `2` times the 6 oriented split slacks. -/
 theorem split_eq_two_pentagonal (v : PairingVec) :
     pentSlack_034_12 (hpToD v) = 2 * (v.h1 + v.h2 + v.p12 + v.p34 - v.p13 - v.p14 - v.p23 - v.p24) ∧
     pentSlack_024_13 (hpToD v) = 2 * (v.h1 + v.h3 + v.p13 + v.p24 - v.p12 - v.p14 - v.p23 - v.p34) ∧

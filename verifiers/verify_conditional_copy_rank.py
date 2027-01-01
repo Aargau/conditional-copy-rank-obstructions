@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone Pure-Stdlib AST-Enforced ZERO-FLOAT Verifier and 6-Mutant Self-Test Suite for:
+Standalone Pure-Stdlib AST-Enforced ZERO-FLOAT Verifier and 9-Mutant Self-Test Suite for:
   "Conditional-Copy Realizations, Ray-Scaled R x Tripod CAT(0) Quartet Survival,
    and Conditional Fooling-Set Rank Obstructions for Parity-Section Couplings"
 
@@ -8,7 +8,7 @@ Requirements:
   - Python 3.10+ standard library ONLY (zero third-party dependencies).
   - Zero floating-point literals or type/attribute references, enforced via ast.parse at startup.
   - Exact integer / fractions.Fraction arithmetic throughout.
-  - Six injected mathematical falsehood mutants tested under --selftest (all must fail).
+  - Nine injected mathematical falsehood mutants tested under --selftest (all must fail).
 
 Usage:
   python -I -B verifiers/verify_conditional_copy_rank.py --selftest
@@ -21,6 +21,7 @@ import ast
 from collections import Counter
 from fractions import Fraction as F
 from functools import reduce
+import importlib.util
 from itertools import chain, combinations, product
 import json
 from math import comb, gcd
@@ -183,7 +184,7 @@ def verify_suite1_met5_and_rx_tripod(
     def get_d(d_map, u, v):
         return 0 if u == v else (d_map[(u, v)] if u < v else d_map[(v, u)])
 
-    # Check all 6 split bounds == pentagonal_scale * pentagonal(S3={0,k,l}, S2={i,j})
+    # Check all 6 origin-in-S_3 pentagonal slacks == pentagonal_scale * split slack
     for i, j in combinations(range(1, 5), 2):
         k, l = [t for t in range(1, 5) if t not in (i, j)]
         b = {0: 1, k: 1, l: 1, i: -1, j: -1}
@@ -492,6 +493,7 @@ def verify_suite5_intersections_and_witnesses(
     verif_dir: Path,
     *,
     expect_du_iqbal: F = F(1376, 397),
+    corrupt_q7_mode: str | None = None,
 ) -> dict[str, str]:
     # Pantano reduced raw coefficients & intersections
     D, a, b, c = 125937880980544, 86460421615996, 86457781797836, 56400566757181
@@ -514,26 +516,30 @@ def verify_suite5_intersections_and_witnesses(
     if F(52, 15) - beta_raw != F(21333092201, 704665239226920):
         raise AssertionError("Pantano raw gain mismatch")
 
-    # Mythos Du + Iqbal combination: 11*(67J - 46L <= 76n) + 2*(227J - 144L <= 270n)
+    # G. Du + Iqbal combination: 11*(67J - 46L <= 76n) + 2*(227J - 144L <= 270n)
     if not (11 * 67 + 2 * 227 == 3 * 397 and 11 * 46 + 2 * 144 == 2 * 397):
         raise AssertionError("Du + Iqbal multiplier balance failed")
     beta_du_iqbal = F(11 * 76 + 2 * 270, 397)
     if beta_du_iqbal != expect_du_iqbal or F(52, 15) - beta_du_iqbal != F(4, 5955):
         raise AssertionError("Du + Iqbal bound mismatch")
 
-    # Du + Pantano raw combination
+    # G. Du + Pantano raw combination: 11*(D*J - b*L <= (a+c)*n) + 3748791716210*(227J - 144L <= 270n)
     p_p, q_p, r_p = F(D), F(D - b), F(a + c)
     det = p_p * 83 - 227 * q_p
     lam, mu = (3 * 83 - 227) / det, (p_p - 3 * q_p) / det
     if not (lam > 0 and mu > 0 and lam * p_p + mu * 227 == 3 and lam * q_p + mu * 83 == 1):
         raise AssertionError("Du + Pantano raw dual multipliers failed")
     beta_du_pan = lam * r_p + mu * 270
+    if beta_du_pan != F(2583644635481647, 745430803455218):
+        raise AssertionError("Du + Pantano raw exact fraction mismatch")
 
     theta_p = F(a + b + c, D)
     q_mom = F(D, D - b)
-    beta_q = F(a + c, D - b)
-    if 1 + (beta_q - 1) / q_mom != theta_p:
+    bound_q = F(a + c, D - b)
+    if 1 + (bound_q - 1) / q_mom != theta_p:
         raise AssertionError("Fractional-moment GHZ matching identity failed")
+    if F(23, 2) * (F(52, 15) - (3 * theta_p - 2)) != F(173916402307529, 3778136429416320):
+        raise AssertionError("Exact one-sided deletion eta threshold mismatch")
     if not (3 * theta_p - 2 < beta_du_pan < beta_du_iqbal < beta_raw < beta_sym < F(52, 15)):
         raise AssertionError("Strict cubic hierarchy violated")
 
@@ -546,17 +552,28 @@ def verify_suite5_intersections_and_witnesses(
         if sum(w for tag, w in atoms.items() if letters.intersection(tag)) != h0:
             raise AssertionError("Independent-bit coverage mismatch")
 
-    # Verify bundled scale-300 sheared Q7 certificate integrity (pure stdlib)
+    # Full portable replay of bundled scale-300 sheared Q7 witness & 28-reading binary model
     q7_path = verif_dir / "q7_scale300.json"
+    replay_path = verif_dir / "replay_q7.py"
     cert = load_json_exact(q7_path)
     scale = cert["scale"]
-    vals = cert["values"]
+    vals = cert["values"].copy()
+    if corrupt_q7_mode == "all_zero":
+        vals = [0] * len(vals)
     if type(scale) is not int or scale != 300 or len(vals) != 2037:
         raise AssertionError("q7_scale300.json schema/scale check failed")
-    if not all(type(v) is int and 0 <= v <= 3000 for v in vals):
-        raise AssertionError("q7_scale300.json entries out of integer bounds")
-    if vals[0] != 0:
-        raise AssertionError("q7_scale300.json empty flat must have entropy 0")
+    spec = importlib.util.spec_from_file_location("_replay_q7_mod", replay_path)
+    if spec is None or spec.loader is None:
+        raise AssertionError("Failed to load verifiers/replay_q7.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    system = mod.build()
+    if corrupt_q7_mode == "bump_B":
+        vals[system[0].index(mod.words("B"))] += 1
+    elif corrupt_q7_mode == "bump_ABCDT":
+        vals[system[0].index(mod.words("A B C D T"))] += 1
+    mod.replay(vals, system)
+    mod.binary_readings()
 
     return {
         "beta_du_pan": f"{beta_du_pan.numerator}/{beta_du_pan.denominator}",
@@ -567,7 +584,7 @@ def verify_suite5_intersections_and_witnesses(
 
 
 # ---------------------------------------------------------------------------
-# 6-Mutant Adversarial Self-Test Harness
+# 9-Mutant Adversarial Self-Test Harness
 # ---------------------------------------------------------------------------
 
 def run_selftest(script_path: Path) -> None:
@@ -579,6 +596,9 @@ def run_selftest(script_path: Path) -> None:
         ("M4_wrong_pad_gf2_rank", lambda: verify_suite3_abelian_and_fooling_set(pad_rank_cap=7)),
         ("M5_wrong_du_iqbal_bound", lambda: verify_suite5_intersections_and_witnesses(verif_dir, expect_du_iqbal=F(1375, 397))),
         ("M6_wrong_purity_crossover", lambda: verify_suite4_q3_barriers(expect_purity_crossover=200)),
+        ("M7_q7_all_zeros", lambda: verify_suite5_intersections_and_witnesses(verif_dir, corrupt_q7_mode="all_zero")),
+        ("M8_q7_bump_B", lambda: verify_suite5_intersections_and_witnesses(verif_dir, corrupt_q7_mode="bump_B")),
+        ("M9_q7_bump_ABCDT", lambda: verify_suite5_intersections_and_witnesses(verif_dir, corrupt_q7_mode="bump_ABCDT")),
     ]
     for name, fn in mutants:
         failed = False
@@ -594,13 +614,14 @@ def run_selftest(script_path: Path) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Zero-float pure-stdlib verifier for conditional-copy & rank obstructions.")
-    ap.add_argument("--selftest", action="store_true", help="Also execute the 6-mutant adversarial negative-control suite.")
+    ap.add_argument("--selftest", action="store_true", help="Also execute the 9-mutant adversarial negative-control suite.")
     args = ap.parse_args()
 
     script_path = Path(__file__).resolve()
     verif_dir = script_path.parent
     n_nodes = enforce_zero_float_ast(script_path)
-    print(f"PASS [AST] Zero-float audit passed ({n_nodes} AST nodes checked).")
+    n_nodes_q7 = enforce_zero_float_ast(verif_dir / "replay_q7.py")
+    print(f"PASS [AST] Zero-float audit passed ({n_nodes} + {n_nodes_q7} AST nodes checked).")
 
     r1 = verify_suite1_met5_and_rx_tripod()
     print(f"PASS [Suite 1] MET_5 + 6 pentagonal bijection & R x Tripod: {r1}")

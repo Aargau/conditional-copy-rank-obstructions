@@ -8,6 +8,7 @@ Requirements:
 
 Commands (run from repository root):
   python -I -B verifiers/verify_conditional_copy_rank.py --selftest
+  python -I -B verifiers/replay_q7.py verifiers/q7_scale300.json
 
 Files:
 - verify_conditional_copy_rank.py : Pure-stdlib AST-checked zero-float verifier covering:
@@ -22,9 +23,15 @@ Files:
     Suite 4: Exact rational Q_3 cube rank barriers (stable rank of sqrt(P), relative Frobenius
              approximate rank of P, single-slice purity at (200, 40), and rigorous integer-log
              enclosure scan proving first full-law purity crossover at n = 201).
-    Suite 5: Exact cubic parity-section intersections (Pantano raw, Pantano sym, Du + Iqbal
-             1376/397, Du + Pantano raw), fractional-moment GHZ matching at q = D/(D-b),
-             independent-bit coverage, and schema/integrity check of q7_scale300.json.
-    --selftest: Rejects 6/6 injected mathematical falsehood mutants.
-- q7_scale300.json : Scale-300 integer vector (2,037 flats) realizing the sheared Q7 target
-                     at (s, j) = (16/15, 28/15), 3j - 2s = 52/15.
+    Suite 5: Exact cubic parity-section intersections (Pantano raw, Pantano sym, G. Du + Iqbal
+             1376/397, G. Du + Pantano raw 2583644635481647/745430803455218), fractional-moment
+             GHZ matching for B_q = (a+c)/(D-b), exact eta threshold, independent-bit coverage,
+             and full invocation of replay_q7.py on q7_scale300.json + 28-reading binary model.
+    --selftest: Rejects 9/9 injected mathematical falsehood mutants (including 3 Q7 corruptions).
+- replay_q7.py : Independent pure-stdlib integer replay reconstructing the 2,037 sheared Q7
+                 flats, 1,049 equalities, 20,718 inequalities, 4,492,125 ordered triangles,
+                 29,772,765 quartets (all 6 orientations), 280 independent joins, pairwise
+                 prediction bounds, the 28-reading 7-bit binary model (784 joins), and 3
+                 corruption negative controls (all-zero, B, A B C D T).
+- q7_scale300.json : Scale-300 integer vector (2,037 flats) realizing the sheared Q7 partial LP
+                     witness at (s, j) = (16/15, 28/15), 3j - 2s = 52/15.

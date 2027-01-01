@@ -12,9 +12,11 @@ Formalizes:
 2. Exact rational linear-combination theorems (zero-import over `Rat`) for:
    - Unsymmetrized Pantano `Q7D_chained` + `8/3` unsheared Q7 intersection:
      `3J - 2L ≤ 488563632578891 / 140933047845384 * n < (52 / 15) * n`.
-   - Du (Dec 19) asymmetric all-groups inequality + sheared Iqbal facet (`67J - 46L ≤ 76n`):
+   - G. Du (Dec 19) asymmetric all-groups inequality + sheared Iqbal facet (`67J - 46L ≤ 76n`):
      `3J - 2L ≤ (1376 / 397) * n`, gain `4 / 5955` over `52 / 15`.
-   - Exact fractional-moment GHZ-rate matching identity at `q = D / (D - b)`.
+   - G. Du (Dec 19) + unsymmetrized Pantano `Q7D_chained` raw weights:
+     `3J - 2L ≤ 2583644635481647 / 745430803455218 * n`.
+   - Exact fractional-moment GHZ-rate matching identity at `q = D / (D - b)` for `B_q = (a + c)/(D - b)`.
 -/
 
 set_option autoImplicit false
@@ -129,8 +131,23 @@ theorem du_iqbal_intersection_rat (J L Xh Yh n : Rat)
     3 * J - 2 * L ≤ (1376 : Rat) / 397 * n := by
   grind
 
+/-- G. Du (Dec 19) asymmetric all-groups inequality + unsymmetrized Pantano raw weights:
+    `11 * (D J - b L ≤ (a + c) n) + 3748791716210 * (227 J - 144 L ≤ 270 n)`
+    gives `3J - 2L ≤ (2583644635481647 / 745430803455218) * n`. -/
+theorem du_pantano_raw_intersection_rat (J L Xh Yh n : Rat)
+    (hx : Xh ≤ n) (hy : Yh ≤ n)
+    (hp : 125937880980544 * J ≤
+          86460421615996 * Xh + 86457781797836 * L + 56400566757181 * Yh)
+    (hdu : 227 * J ≤ 156 * Xh + 144 * L + 114 * Yh) :
+    3 * J - 2 * L ≤ (2583644635481647 : Rat) / 745430803455218 * n := by
+  have hcomb :
+      745430803455218 * (3 * J - 2 * L) ≤ 2583644635481647 * n := by
+    grind
+  grind
+
 /-- Strict ordering of cubic exponents and exact rational gains over `52/15`,
-    together with the exact fractional-moment matching identity at `q = D / (D - b)`. -/
+    together with the exact fractional-moment matching identity at `q = D / (D - b)`
+    for the Pantano upper bound `B_q = (a + c) / (D - b)`. -/
 theorem cubic_exponent_hierarchy :
     let D : Rat := 125937880980544
     let a : Rat := 86460421615996
@@ -138,18 +155,21 @@ theorem cubic_exponent_hierarchy :
     let c : Rat := 56400566757181
     let thetaP : Rat := (a + b + c) / D
     let qMom : Rat := D / (D - b)
-    let betaQ : Rat := (a + c) / (D - b)
-    -- Fractional-moment GHZ match: 1 + (betaQ - 1) / qMom = thetaP
-    1 + (betaQ - 1) / qMom = thetaP ∧
-    -- Strict chain: 3*thetaP - 2 < 1376/397 < Pantano_raw < Pantano_sym < 52/15
-    3 * thetaP - 2 < (1376 : Rat) / 397 ∧
+    let boundQ : Rat := (a + c) / (D - b)
+    -- Fractional-moment GHZ match for the upper bound B_q: 1 + (B_q - 1) / qMom = thetaP
+    1 + (boundQ - 1) / qMom = thetaP ∧
+    -- Strict chain: 3*thetaP - 2 < Du+Pantano_raw < 1376/397 < Pantano_raw < Pantano_sym < 52/15
+    3 * thetaP - 2 < (2583644635481647 : Rat) / 745430803455218 ∧
+    (2583644635481647 : Rat) / 745430803455218 < (1376 : Rat) / 397 ∧
     (1376 : Rat) / 397 < (488563632578891 : Rat) / 140933047845384 ∧
     (488563632578891 : Rat) / 140933047845384 < (488591350669571 : Rat) / 140940967299864 ∧
     (488591350669571 : Rat) / 140940967299864 < (52 : Rat) / 15 ∧
-    -- Exact gains over 52/15
+    -- Exact gains over 52/15 and exact threshold eta > (23/2)*(52/15 - (3*thetaP - 2))
     (52 : Rat) / 15 - (1376 : Rat) / 397 = (4 : Rat) / 5955 ∧
     (52 : Rat) / 15 - (488563632578891 : Rat) / 140933047845384 =
-      (21333092201 : Rat) / 704665239226920 := by
-  refine ⟨by grind, by grind, by grind, by grind, by grind, by grind, by grind⟩
+      (21333092201 : Rat) / 704665239226920 ∧
+    (23 : Rat) / 2 * ((52 : Rat) / 15 - (3 * thetaP - 2)) =
+      (173916402307529 : Rat) / 3778136429416320 := by
+  refine ⟨by grind, by grind, by grind, by grind, by grind, by grind, by grind, by grind, by grind⟩
 
 end ConditionalCopyRankObstructions
