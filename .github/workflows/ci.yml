@@ -21,10 +21,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run standalone zero-float verifier (9-mutant selftest)
+      - name: Run standalone zero-float verifier (10-mutant selftest)
         run: python -I -B verifiers/verify_conditional_copy_rank.py --selftest
 
-      - name: Run independent portable Q7 & binary-model replay (3 corruption tests)
+      - name: Run independent portable Q7 & binary-model replay (4 corruption tests)
         run: python -I -B verifiers/replay_q7.py verifiers/q7_scale300.json
 
       - name: Install elan and build zero-import Lean 4 (v4.37.1) formalization

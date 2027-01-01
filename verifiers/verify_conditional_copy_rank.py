@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone Pure-Stdlib AST-Enforced ZERO-FLOAT Verifier and 9-Mutant Self-Test Suite for:
+Standalone Pure-Stdlib AST-Enforced ZERO-FLOAT Verifier and 10-Mutant Self-Test Suite for:
   "Conditional-Copy Realizations, Ray-Scaled R x Tripod CAT(0) Quartet Survival,
    and Conditional Fooling-Set Rank Obstructions for Parity-Section Couplings"
 
@@ -8,7 +8,7 @@ Requirements:
   - Python 3.10+ standard library ONLY (zero third-party dependencies).
   - Zero floating-point literals or type/attribute references, enforced via ast.parse at startup.
   - Exact integer / fractions.Fraction arithmetic throughout.
-  - Nine injected mathematical falsehood mutants tested under --selftest (all must fail).
+  - Ten injected mathematical falsehood mutants tested under --selftest (all must fail).
 
 Usage:
   python -I -B verifiers/verify_conditional_copy_rank.py --selftest
@@ -633,12 +633,16 @@ def run_selftest(script_path: Path) -> None:
     ]
     for name, fn in mutants:
         failed = False
+        err_msg = ""
         try:
             fn()
-        except AssertionError:
+        except AssertionError as exc:
             failed = True
+            err_msg = str(exc)
         if not failed:
             raise AssertionError(f"Negative-control mutant {name} unexpectedly PASSED!")
+        if name == "M10_q7_bump_BT_quartet" and "split" not in err_msg:
+            raise AssertionError(f"M10 expected quartet split failure, got: {err_msg!r}")
         print(f"  [MUTANT REJECTED] {name}")
     print(f"PASS: {len(mutants)}/{len(mutants)} adversarial falsehood mutants rejected.")
 
