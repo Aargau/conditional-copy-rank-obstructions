@@ -27,11 +27,13 @@ Files:
              1376/397, G. Du + Pantano raw 2583644635481647/745430803455218), fractional-moment
              GHZ matching for B_q = (a+c)/(D-b), exact eta threshold, independent-bit coverage,
              and full invocation of replay_q7.py on q7_scale300.json + 28-reading binary model.
-    --selftest: Rejects 9/9 injected mathematical falsehood mutants (including 3 Q7 corruptions).
+    --selftest: Rejects 10/10 injected mathematical falsehood mutants (including 4 Q7 corruptions,
+                one reaching the 29,772,765-quartet split loop).
 - replay_q7.py : Independent pure-stdlib integer replay reconstructing the 2,037 sheared Q7
                  flats, 1,049 equalities, 20,718 inequalities, 4,492,125 ordered triangles,
                  29,772,765 quartets (all 6 orientations), 280 independent joins, pairwise
-                 prediction bounds, the 28-reading 7-bit binary model (784 joins), and 3
-                 corruption negative controls (all-zero, B, A B C D T).
+                 prediction bounds, the 28-reading 7-bit binary model (784 joins), and 4
+                 corruption negative controls (all-zero, B, A B C D T, and non-pinned B T
+                 reaching the quartet split loop).
 - q7_scale300.json : Scale-300 integer vector (2,037 flats) realizing the sheared Q7 partial LP
                      witness at (s, j) = (16/15, 28/15), 3j - 2s = 52/15.

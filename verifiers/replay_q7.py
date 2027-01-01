@@ -1,4 +1,4 @@
-"""Independent integer replay for the sheared Q7 witness in commit 695827f.
+"""Independent integer replay for the sheared Q7 witness (`q7_scale300.json`).
 
 Run with Python 3.10+ and no dependencies. Supply q7_scale300.json as the
 optional first argument. The default file is next to this script.
@@ -271,7 +271,7 @@ def main(path):
     system = build()
     replay(values, system)
     binary_readings()
-    for field in ("all zero", "B", "A B C D T"):
+    for field in ("all zero", "B", "A B C D T", "B T"):
         candidate = values.copy()
         if field == "all zero":
             candidate = [0] * len(values)

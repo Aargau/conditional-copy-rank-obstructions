@@ -463,6 +463,22 @@ def verify_suite4_q3_barriers(*, expect_purity_crossover: int = 201) -> dict[str
     if not (comb(200, 40) * pi_200_40 * pi_200_40 > 1):
         raise AssertionError("Single-slice purity counterexample at (200, 40) failed")
 
+    def log2_enclosure_1e6(a_num: int, b_den: int) -> tuple[int, int]:
+        lo_r, hi_r = _ln_ratio_enclosure(a_num, b_den)
+        if lo_r >= 0:
+            return (lo_r * 10 ** 6) // _U2, (hi_r * 10 ** 6 + _L2 - 1) // _L2
+        if hi_r <= 0:
+            return (lo_r * 10 ** 6) // _L2, (hi_r * 10 ** 6 + _U2 - 1) // _U2
+        raise AssertionError("Log2 enclosure straddles zero")
+
+    c_200_40 = comb(200, 40)
+    l_c, u_c = log2_enclosure_1e6(c_200_40, 1)
+    l_p, u_p = log2_enclosure_1e6(pi_200_40.denominator ** 2, pi_200_40.numerator ** 2)
+    if not (140556715 <= l_c and u_c <= 140556716):
+        raise AssertionError(f"Single-slice log2 C(200,40) enclosure mismatch: [{l_c}, {u_c}]")
+    if not (140159829 <= l_p and u_p <= 140159830):
+        raise AssertionError(f"Single-slice -2 log2 pi_40 enclosure mismatch: [{l_p}, {u_p}]")
+
     # Exact full-law purity crossover scan (n=1..205) using rigorous integer log enclosures
     first_pos = None
     for n in range(1, 206):
@@ -477,6 +493,18 @@ def verify_suite4_q3_barriers(*, expect_purity_crossover: int = 201) -> dict[str
             hi_sum += mult * hi
         if not (hi_sum < 0 or lo_sum > 0):
             raise AssertionError(f"Ambiguous enclosure sign at n={n}")
+        if n == 200:
+            den_p = 5 ** 200
+            d_lo = (lo_sum * 10 ** 6) // (den_p * _L2)
+            d_hi = (hi_sum * 10 ** 6 + den_p * _U2 - 1) // (den_p * _U2)
+            if not (-3828 <= d_lo and d_hi <= -3827):
+                raise AssertionError(f"D_200 enclosure mismatch: [{d_lo}, {d_hi}]")
+        elif n == 201:
+            den_p = 5 ** 201
+            d_lo = (lo_sum * 10 ** 6) // (den_p * _U2)
+            d_hi = (hi_sum * 10 ** 6 + den_p * _L2 - 1) // (den_p * _L2)
+            if not (13584 <= d_lo and d_hi <= 13585):
+                raise AssertionError(f"D_201 enclosure mismatch: [{d_lo}, {d_hi}]")
         if lo_sum > 0 and first_pos is None:
             first_pos = n
     if first_pos != expect_purity_crossover:
@@ -572,6 +600,8 @@ def verify_suite5_intersections_and_witnesses(
         vals[system[0].index(mod.words("B"))] += 1
     elif corrupt_q7_mode == "bump_ABCDT":
         vals[system[0].index(mod.words("A B C D T"))] += 1
+    elif corrupt_q7_mode == "bump_BT":
+        vals[system[0].index(mod.words("B T"))] += 1
     mod.replay(vals, system)
     mod.binary_readings()
 
@@ -584,7 +614,7 @@ def verify_suite5_intersections_and_witnesses(
 
 
 # ---------------------------------------------------------------------------
-# 9-Mutant Adversarial Self-Test Harness
+# 10-Mutant Adversarial Self-Test Harness
 # ---------------------------------------------------------------------------
 
 def run_selftest(script_path: Path) -> None:
@@ -599,6 +629,7 @@ def run_selftest(script_path: Path) -> None:
         ("M7_q7_all_zeros", lambda: verify_suite5_intersections_and_witnesses(verif_dir, corrupt_q7_mode="all_zero")),
         ("M8_q7_bump_B", lambda: verify_suite5_intersections_and_witnesses(verif_dir, corrupt_q7_mode="bump_B")),
         ("M9_q7_bump_ABCDT", lambda: verify_suite5_intersections_and_witnesses(verif_dir, corrupt_q7_mode="bump_ABCDT")),
+        ("M10_q7_bump_BT_quartet", lambda: verify_suite5_intersections_and_witnesses(verif_dir, corrupt_q7_mode="bump_BT")),
     ]
     for name, fn in mutants:
         failed = False
@@ -614,7 +645,7 @@ def run_selftest(script_path: Path) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Zero-float pure-stdlib verifier for conditional-copy & rank obstructions.")
-    ap.add_argument("--selftest", action="store_true", help="Also execute the 9-mutant adversarial negative-control suite.")
+    ap.add_argument("--selftest", action="store_true", help="Also execute the 10-mutant adversarial negative-control suite.")
     args = ap.parse_args()
 
     script_path = Path(__file__).resolve()
